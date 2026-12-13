@@ -1,6 +1,6 @@
 // Lower Delta offline cache. On install every file the game needs is stored on the device; after that the game
 // always starts from the cache (instantly, with or without a connection) and quietly fetches newer files for next time.
-var C='lowerdelta-v2';
+var C='lowerdelta-v3';
 var F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fonts/Jost.ttf',
   'vendor/three.min.js','vendor/CopyShader.js','vendor/LuminosityHighPassShader.js','vendor/EffectComposer.js',
   'vendor/RenderPass.js','vendor/ShaderPass.js','vendor/UnrealBloomPass.js'];
