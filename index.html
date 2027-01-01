@@ -49,6 +49,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
 .bar i{position:absolute;inset:0 auto 0 0;width:50%;border-radius:3px;transition:width .15s linear}
 #vw i{background:var(--water)} #vh i{background:var(--heat)}
+#hvw{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;display:none}#hvw.op,#hvw.cl{display:block}#hvw i{position:absolute;left:-12%;right:-12%;top:-20%;height:150%;border-radius:0 0 50% 50%/0 0 26% 26%;background:linear-gradient(rgba(6,10,16,.97) 0,rgba(6,10,16,.9) 14%,rgba(10,18,28,.42) 24%,rgba(10,18,28,.3) 82%,rgba(6,10,16,.85) 97%);border-bottom:4px solid var(--hv);box-shadow:0 6px 26px -4px var(--hv);transform:translateY(-110%)}#hvw.op i{animation:hvup .62s .1s cubic-bezier(.6,0,.75,.4) both}#hvw.cl i{animation:hvdn 1.35s cubic-bezier(.3,.7,.3,1) both}@keyframes hvup{0%{transform:none;opacity:0}14%{transform:translateY(1.2%);opacity:1}to{transform:translateY(-110%);opacity:1}}@keyframes hvdn{0%,42%{transform:translateY(-110%);opacity:1}72%{transform:none;opacity:1}80%{opacity:.5}86%{opacity:.9}to{transform:none;opacity:0}}
 #vsh{grid-template-columns:44px minmax(0,1fr) auto}#vsh i{background:linear-gradient(90deg,#3fc6ff,#bdf3ff);transition:width .1s linear}#vsh.brk .bar{box-shadow:0 0 0 1.5px #3fc6ff;animation:blink .5s steps(2) infinite}#helmb{pointer-events:auto;font:600 10px var(--ui);color:var(--ink);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:2px 8px;cursor:pointer;white-space:nowrap}#helmb.open{background:rgba(63,198,255,.28);border-color:rgba(130,220,255,.6)}
 #va{grid-template-columns:44px minmax(0,1fr)}
 .ammo{font-variant-numeric:tabular-nums;color:var(--ink2)}.ammo b{color:var(--ink);font-size:14px}#rl{margin-left:6px;color:#ffd27a}
@@ -2592,7 +2593,8 @@ function slHelm(hi,heavy){const NU=hi?128:44,NV=hi?96:32,pos=[],col=[],vm=[],cy=
     vyh=az=>[0.012+0.024*sstep(0.2,1.3,az),0.039*(1-0.72*sstep(0.35,1.34,az))],lo=az=>{const q=vyh(az);return q[0]-q[1]-0.012*(1-sstep(0,0.4,az))},up=az=>{const q=vyh(az);return q[0]+q[1]},
     line=(f,a0,a1,n,r)=>{const v=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);v.push(at(a,f(Math.abs(a))))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v),n*(hi?3:1),r,hi?7:4)},E=new HB(),ng=sh.toNonIndexed();
   E.add(ng,0,0,0,0,0,0,1,1,1,null);E.add(line(up,-1.34,1.34,26,0.0034),0,0,0,0,0,0,1,1,1,0);E.add(line(lo,-0.3,0.3,8,0.0034),0,0,0,0,0,0,1,1,1,0);for(const q of[-1,1])E.add(line(lo,q*0.3,q*1.36,14,0.0036),0,0,0,0,0,0,1,1,1,0x0000ff);
-  const fin=E.mesh(null).geometry;fin.userData.keep=vi.userData.keep=true;return{shell:fin,visor:vi}}
+  const fin=E.mesh(null).geometry;fin.userData.keep=vi.userData.keep=true;const vs=[],vx=[],VA=hi?72:24,VB=hi?14:6;for(let j=0;j<=VB;j++)for(let i=0;i<=VA;i++){const a=lerp(-1.345,1.345,i/VA),q=Math.abs(a),p=at(a,lerp(up(q)+0.0005,lo(q)-0.0005,j/VB));vs.push(p.x,p.y,p.z);if(i<VA&&j<VB){const A=j*(VA+1)+i,B=A+1,C=A+VA+1,D=C+1;vx.push(A,B,C,B,D,C)}}
+  const vg=new THREE.BufferGeometry();vg.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));vg.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(vs.length),3));vg.setIndex(vx);vg.computeVertexNormals();vg.userData.keep=true;return{shell:fin,visor:vg}}
 /* build the whole body; out(parent, builder) receives every piece. hv = heavy plate, hi = full detail */
 function slBody(R,hv,hi,out){const H=hv?1:0,n=(a,b)=>hi?a:b,PP=0xff0000,SS=0x00ff00,GG=0x0000ff,UU=0x000000,HP=Math.PI/2,w=hi?0.0055:0.011,fk=(a,b)=>lerp(a,b,H);
   /* ---- torso ---- */
@@ -2638,6 +2640,27 @@ function slBody(R,hv,hi,out){const H=hv?1:0,n=(a,b)=>hi?a:b,PP=0xff0000,SS=0x00f
     const Ft=new HB(),f=[[-0.24,0.012,0.01,0,-0.052],[-0.225,0.036,0.022,0,-0.042],[-0.17,0.05,0.033,0,-0.03],[-0.09,0.049,0.047,0,-0.014],[0.0,0.045,0.06,0,0.002],[0.06,0.046,0.056,0,-0.002],[0.1,0.036,0.042,0,-0.014],[0.112,0.01,0.014,0,-0.024]];
     /* the foot is a skin laid forward: y runs heel to toe */Ft.add(slSkin(f,n(44,16),n(40,12),2.8,(x,y,z,c,q,o)=>{const top=sstep(-0.1,0.1,q);o.p=top*slB(y,-0.235,-0.125,w);o.s=Math.max(top*slB(y,-0.108,0.01,w)*sstep(0.036,0.03,Math.abs(x)),sstep(-0.3,-0.1,q)*slB(y,0.035,0.11,w));o.k=0.005*(o.p+o.s)}),0,0,0,HP,0,0,k,1,1,null);
     Ft.add(SB,0,-0.05,-0.055,0,0,0,0.088*k,0.022,0.27,UU);out(Lg.ank,Ft)})}
+/* the helmet in plates: the finished shell is cut by planes through the ear hinge, each plate gets an inside skin and lit cut edges */
+const HAX=[0.145,0.022];
+function slPlates(shell,visor){const S=9,ctr=[0,0.14,0.012],tri=(g,out)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color;for(let i=0;i<p.count;i+=3){const t=[];for(let k=0;k<3;k++){const q=i+k;t.push([p.getX(q),p.getY(q),p.getZ(q),n.getX(q),n.getY(q),n.getZ(q),c.getX(q),c.getY(q),c.getZ(q)])}out.push(t)}return out};
+  const mid=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  /* split a plate by a plane f(v)=0; returns the two sides, each with its own cut edges */
+  const cut=(P,f)=>{const A={t:[],e:[]},B={t:[],e:[]};for(const t of P.t){const d=t.map(f);if(d.every(v=>v>=0)){A.t.push(t);continue}if(d.every(v=>v<0)){B.t.push(t);continue}
+      const a=[],b=[],x=[];for(let k=0;k<3;k++){const u=t[k],v=t[(k+1)%3],du=d[k],dv=d[(k+1)%3];(du>=0?a:b).push(u);if((du>=0)!==(dv>=0)){const m=mid(u,v,du/(du-dv));a.push(m);b.push(m);x.push([m,du>=0])}}
+      for(const[L,o]of[[a,A],[b,B]])for(let k=1;k<L.length-1;k++)o.t.push([L[0],L[k],L[k+1]]);if(x.length===2){const q=x[0][1]?[x[0][0],x[1][0]]:[x[1][0],x[0][0]];A.e.push(q);B.e.push([q[1],q[0]])}}
+    for(const q of P.e){const s=f(q[0])+f(q[1]);(s>=0?A:B).e.push(q)}return[A,B]};
+  const inn=v=>[0,1,2].map(i=>ctr[i]+(v[i]-ctr[i])*0.945),geo=P=>{const p=[],n=[],c=[];for(const t of P.t){for(const v of t){p.push(v[0],v[1],v[2]);n.push(v[3],v[4],v[5]);c.push(v[6],v[7],v[8])}for(const k of[0,2,1]){const v=t[k],q=inn(v);p.push(...q);n.push(-v[3],-v[4],-v[5]);c.push(0,0.12,0)}}
+    for(const[a,b]of P.e){const A=inn(a),B=inn(b),ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],wx=A[0]-a[0],wy=A[1]-a[1],wz=A[2]-a[2];let N=[uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx];const l=Math.hypot(...N)||1;N=N.map(v=>v/l);for(const s of[1,-1])for(const v of s>0?[a,b,A,b,B,A]:[a,A,b,b,A,B]){p.push(v[0],v[1],v[2]);n.push(N[0]*s,N[1]*s,N[2]*s);c.push(0,0.15,0.55)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.userData.keep=true;return g};
+  /* plane through the hinge at angle a: 0 = straight ahead, 90 = up, 180 = back; positive side is further back over the top */
+  const pl=a=>{const s=Math.sin(a),c=Math.cos(a);return v=>(v[1]-HAX[0])*c+(v[2]-HAX[1])*s},D=Math.PI/180;
+  let all={t:tri(shell,[]),e:[]};
+  const lowF=v=>Math.max(-1,v[2]-HAX[1]);
+  let[up,dn]=cut(all,pl(6*D));/* dn: under the front plane, includes the lower back */
+  let[nape,jaw]=cut(dn,v=>v[2]-HAX[1]-0.004);let[jr,jl]=cut(jaw,v=>v[0]);
+  let[rest,brow]=cut(up,pl(72*D));let[rear,crown]=cut(rest,pl(122*D));
+  rear={t:rear.t.concat(nape.t),e:rear.e.concat(nape.e)};
+  return{jr:geo(jr),jl:geo(jl),brow:geo(brow),crown:geo(crown),rear:geo(rear)}}
 function makeHero(){const PL=0x4b5568,PL2=0x343b47,TR=0x23272e,ACC=0xff8a2c,UND=0x15171b,GLW=0xf4f9ff,PAL=[PL,UND,TR,ACC,GLW,PL2],PALL=[PL,UND,TR,PL2,GLW,PL2],hy=0.13,HP=Math.PI/2;
   const so=makeHuman({bare:true,customHead:true,h:1.06,sw:0.2}),R=so.rig;R.hero=true;
   const CMD=[],put=(par,B)=>{const m=B.mesh(ARMOR_MAT);par.add(m);CMD.push(m);return m},rib=v=>{if(v.zone===1){const q=v.y/0.03;if(Math.abs(q-Math.round(q))<0.16)v.shade=0.6}};
@@ -2648,28 +2671,35 @@ function makeHero(){const PL=0x4b5568,PL2=0x343b47,TR=0x23272e,ACC=0xff8a2c,UND=
   const HX=new HB();HX.add(AG.cyl,-0.124,0.196,0.072,0,0,0.12,0.003,0.07,0.003,TR);HX.add(SB,-0.128,0.155,0.072,0,0,0,0.012,0.028,0.02,TR);HX.add(GK.sph,-0.12,0.232,0.076,0,0,0,0.0055,0.0055,0.0055,0xd04a2a);put(HG,HX);
   /* the Commander's face under the helmet; the helmet folds back into the collar when opened */
   let FACE=null;try{const fid=2;FACE=new THREE.Mesh(faceGeo(fid,1,false),faceMat(fid));FACE.scale.setScalar(1.08);FACE.position.set(0,-0.012,0);FACE.castShadow=true;FACE.visible=false;R.head.add(FACE)}catch(e){FACE=null}
-  /* helmet open / close: unlock with a hiss, then the shell retracts into the collar behind a glowing seam (a moving clip plane); closing runs it back up and relights the visor */
-  const HCLIP=new THREE.Plane(new THREE.Vector3(0,1,0),1e4),HEADM=[],SEAM=[];
-  for(let i=0;i<14;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:typeof GLOW!=='undefined'?GLOW:null,color:0x9ff4ff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));sp.scale.set(0.05,0.05,1);sp.visible=false;R.head.add(sp);SEAM.push(sp)}
-  const _hn=new THREE.Vector3(),_hp=new THREE.Vector3(),_hm3=new THREE.Matrix3(),HN=new THREE.Vector3(0,-0.94,0.34).normalize();
-  const HELM={open:false,k:0,ok:!!FACE,vanMode:false,fx:0,set(v){const o=!!v&&this.ok;if(o!==this.open){this.open=o;this.cue=o?1:2}},toggle(){this.set(!this.open);return this.open},
+  /* helmet open / close. Opening: the locks let go with a hiss, the visor slides up over the crown, the jaw parts and slides back past the ears, the crown folds back plate over plate, and the stack drops into the collar. Closing runs it the other way and the visor lights up again */
+  const HCLIP=new THREE.Plane(new THREE.Vector3(0,1,0),1e4),HEADM=[];
+  const _hn=new THREE.Vector3(),_hp=new THREE.Vector3(),_hm3=new THREE.Matrix3(),PLT=new Map();
+  const plates=HH=>{let q=PLT.get(HH);if(!q){const sh=HH.children[0],vi=HH.children[1],G=slPlates(sh.geometry);q={sh,vi,m:{}};for(const k in G){const o=new THREE.Group(),m=new THREE.Mesh(G[k],sh.material);m.castShadow=true;m.position.set(0,-HAX[0],-HAX[1]);o.add(m);o.visible=false;HH.add(o);q.m[k]=o}const o=new THREE.Group(),m=new THREE.Mesh(vi.geometry,VISOR_IN);m.position.set(0,-HAX[0],-HAX[1]);o.add(m);m.castShadow=true;o.visible=false;HH.add(o);q.m.visor=o;PLT.set(HH,q)}return q};
+  const VISOR_IN=VISOR_MAT.clone();VISOR_IN.side=THREE.DoubleSide;VISOR_IN.clippingPlanes=[HCLIP];try{LOOK.envMats.push(VISOR_IN)}catch(e){}
+  const hsnd=(f,d,v,t,f2)=>{try{if(typeof AC!=='undefined'&&AC)tone(AC.currentTime,f,d,v,t,null,f2)}catch(e){}};
+  const ez=(a,b,k)=>{const t=clamp((k-a)/(b-a),0,1);return t<0.5?4*t*t*t:1-Math.pow(2-2*t,3)/2};
+  const HELM={open:false,k:0,ok:!!FACE,vanMode:false,fx:0,hit:0,set(v){const o=!!v&&this.ok;if(o!==this.open){this.open=o;this.cue=o?1:2}},toggle(){this.set(!this.open);return this.open},
     update(dt){const t=this.open?1:0;const HH=this.vanMode?VHG:HG,other=this.vanMode?HG:VHG;
-      if(this.cue){const c=this.cue;this.cue=0;try{if(typeof AC!=='undefined'&&AC){const n=AC.currentTime;tone(n,c===1?520:260,0.22,0.05,'sawtooth',null,c===1?160:900);tone(n+0.05,1800,0.18,0.02,'triangle',null,600)}}catch(e){}this.fx=0.001}
-      if(this.k===t&&!this.dirty&&!(this.fx>0)){return}this.dirty=false;
-      const dur=t?1.05:0.95;this.k=t>this.k?Math.min(t,this.k+dt/dur):Math.max(t,this.k-dt/dur);const k=this.k;
-      if(this.fx>0){this.fx+=dt;if(this.fx>0.12&&!this.fxDone){this.fxDone=1;try{if(typeof puff==='function'){R.head.updateWorldMatrix(true,false);_hp.set(0,0.0,0.02).applyMatrix4(R.head.matrixWorld);for(let q=0;q<4;q++)puff(_hp.x+(Math.random()-0.5)*0.25,_hp.y+Math.random()*0.1,_hp.z+(Math.random()-0.5)*0.25,0xe8f2f4,1.1,0.45)}}catch(e){}}if(this.fx>0.9){this.fx=0;this.fxDone=0}}
-      /* stage 1 (0-0.14): unlock jolt, visor glow fades; stage 2 (0.1-1): the seam sweeps from crown and visor down into the collar */
-      const u=clamp(k/0.14,0,1),jolt=Math.sin(Math.PI*u)*0.006*(1-sstep(0.1,0.2,k));HH.position.y=jolt-0.02;
-      hv.position.set(0,0.012*u,0.004*u);VISOR_MAT.emissiveIntensity=0.4*(1-sstep(0.02,0.16,k))*(k<0.02&&this.fx>0&&!this.open?(0.6+0.4*Math.sin(this.fx*60)):1);
-      const e=sstep(0.1,1,k),c=lerp(0.44,-0.11,e*e*(3-2*e)*0.6+e*0.4);other.visible=false;
-      if(k<=0.001){HCLIP.constant=1e4;HH.visible=true;SEAM.forEach(sp=>sp.visible=false);if(FACE)FACE.visible=false;return}
-      if(k>=0.999){HH.visible=false;SEAM.forEach(sp=>sp.visible=false);if(FACE)FACE.visible=true;HCLIP.constant=1e4;return}
-      HH.visible=true;if(FACE)FACE.visible=k>0.06;
-      R.head.updateWorldMatrix(true,false);_hm3.getNormalMatrix(R.head.matrixWorld);_hn.copy(HN).applyMatrix3(_hm3).normalize();_hp.copy(HN).multiplyScalar(-c).applyMatrix4(R.head.matrixWorld);HCLIP.setFromNormalAndCoplanarPoint(_hn,_hp);
-      /* glowing seam: points where the cut crosses an ellipsoid around the shell */
-      const vm=this.vanMode,rx=vm?0.115:0.125,ry=vm?0.21:0.16,rz=vm?0.18:0.15,cy=vm?0.12:0.13,cz=vm?-0.02:0.004,on=k>0.1&&k<0.995;
-      SEAM.forEach((sp,i)=>{const th=i/SEAM.length*Math.PI*2;let y=cy,x=0,z=0,f=1;for(let it=0;it<3;it++){f=Math.sqrt(Math.max(0,1-Math.pow((y-cy)/ry,2)));x=rx*f*Math.cos(th);z=cz+rz*f*Math.sin(th);y=(c+HN.z*z)/(-HN.y)}
-        sp.visible=on&&f>0.08;if(sp.visible){sp.position.set(x*1.04,y,z*1.04);sp.material.opacity=0.55+0.45*Math.sin(i*1.7+k*40);const sc=0.035+0.03*f;sp.scale.set(sc,sc,1)}})}};
+      if(this.cue){const c=this.cue;this.cue=0;hsnd(c===1?1900:300,0.24,0.03,'triangle',c===1?500:520);hsnd(c===1?150:110,0.09,0.07,'square',70);this.fx=0.001;this.fxDone=0;helmView(c===1)}
+      if(this.k===t&&!this.dirty&&!(this.fx>0))return;this.dirty=false;const k0=this.k,dur=t?1.5:1.25;this.k=t>k0?Math.min(t,k0+dt/dur):Math.max(t,k0-dt/dur);const k=this.k;
+      /* a click each time a plate starts to move or seats */
+      for(const[a,f]of[[0.1,420],[0.3,300],[0.48,240],[0.62,200],[0.9,120]])if((k0<a)!==(k<a)){hsnd(f*(t?1:1.15),0.05,0.045,'square',f*0.5);hsnd(f*2.2,0.2,0.012,'sawtooth',f*(t?1.5:3))}
+      if(this.fx>0){this.fx+=dt;if(this.fx>0.06&&!this.fxDone&&this.open){this.fxDone=1;try{if(typeof puff==='function'){R.head.updateWorldMatrix(true,false);for(const q of[-1,1])for(let j=0;j<2;j++){_hp.set(q*(0.13+0.05*j),0.05-0.02*j,-0.02+0.05*j).applyMatrix4(R.head.matrixWorld);puff(_hp.x,_hp.y,_hp.z,0xe8f2f4,0.32,0.35)}}}catch(e){}}if(this.fx>2.2)this.fx=0}
+      other.visible=false;const q=HH.children.length?plates(HH):null,M=q.m,shut=k<=0.001,done=k>=0.999;
+      /* visor glow: fades as it unlocks, flickers once when it seals */
+      VISOR_MAT.emissiveIntensity=shut?(this.fx>0&&!this.open&&this.fx<1.9?0.4+1.5*Math.max(0,Math.sin((this.fx-1.2)*18))*(1-sstep(1.25,1.85,this.fx)):0.4):0;
+      q.sh.visible=q.vi.visible=shut;for(const n in M)M[n].visible=!shut&&!done;HH.visible=!done;if(FACE){FACE.visible=!shut;FACE.scale.setScalar(lerp(0.98,1.08,ez(0.34,0.62,k)))}
+      HH.position.set(0,-0.02,0);if(shut||done){HCLIP.constant=1e4;HCLIP.normal.set(0,1,0);return}
+      for(const n in M)if(n!=='visor')M[n].children[0].material=q.sh.material;VISOR_IN.emissive.copy(VISOR_MAT.emissive);VISOR_IN.emissiveIntensity=0.4*(1-k);
+      const un=Math.sin(Math.PI*clamp(k/0.12,0,1))*0.004,v1=ez(0.05,0.34,k),jo=ez(0.2,0.42,k),jb=ez(0.32,0.66,k),f1=ez(0.36,0.8,k),f2=ez(0.44,0.82,k),f3=ez(0.55,0.84,k),dr=ez(0.7,1,k);
+      const put=(o,a,sc,x,y,z,ry)=>{o.rotation.set(a,ry||0,0,'YXZ');o.scale.setScalar(sc);o.position.set(x||0,HAX[0]+(y||0)+un-0.235*dr,HAX[1]+(z||0)-0.035*dr)},sk=1-0.3*dr;
+      put(M.rear,0.16*f3,sk*(1+0.004*f3));
+      put(M.crown,0.95*f2,sk*(1+0.035*ez(0.4,0.52,k)));
+      put(M.brow,1.8*f1,sk*(1+0.07*ez(0.34,0.46,k)));
+      put(M.visor,1.02*v1+1.42*f1,sk*(1+0.05*ez(0.03,0.12,k)+0.055*ez(0.34,0.46,k)),0,0.004*v1);
+      for(const[o,g]of[[M.jr,1],[M.jl,-1]])put(o,0.3*jb,sk*(1-0.1*jb),g*(0.02*jo+0.004*jb-0.05*dr),-0.012*jo-0.02*jb,-0.012*jo+0.105*jb,g*-(0.3*jo+0.12*jb));
+      /* plates vanish below the collar line, never through the chest */
+      R.head.updateWorldMatrix(true,false);_hm3.getNormalMatrix(R.head.matrixWorld);_hn.set(0,1,0).applyMatrix3(_hm3).normalize();_hp.set(0,lerp(-0.03,0.012,sstep(0.3,0.7,k)),0).applyMatrix4(R.head.matrixWorld);HCLIP.setFromNormalAndCoplanarPoint(_hn,_hp)}};
   if(typeof renderer!=='undefined')try{renderer.localClippingEnabled=true}catch(e){}
   VISOR_MAT.clippingPlanes=[HCLIP];VISOR_MAT.clipShadows=true;
   const HMATS=new Map();function helmMat(tint){const key=String(tint);let m=HMATS.get(key);if(!m){m=ARMOR_MAT.clone();m.onBeforeCompile=ARMOR_MAT.onBeforeCompile;if(Array.isArray(tint))m.color.setRGB(tint[0],tint[1],tint[2]);m.clippingPlanes=[HCLIP];m.clipShadows=true;HMATS.set(key,m)}return m}
@@ -4509,6 +4539,8 @@ function updShieldBubble(dt){const m=SHB.m;if(!m)return;SHB.brk=Math.max(0,SHB.b
 function updShieldFX(dt){updShieldBubble(dt);try{if(SHFX.hit){SHFX.k=1;SHFX.hit=0}if(SHFX.brk){SHFX.k=1.6;SHFX.brk=0;SHB.brk=1;try{for(let i=0;i<4;i++)shieldImpact(P.x+Math.cos(i*1.57),P.z+Math.sin(i*1.57))}catch(e){}try{puff(P.x,P.y+1.2,P.z,0x7fdcff,2.2,0.3)}catch(e){}}if(SHFX.up&&P.shield>=P.shMax-0.01){SHFX.up=0;SHFX.k=0.8;sfxShieldUp()}
   SHFX.k=Math.max(0,SHFX.k-dt*3.2);const k=Math.min(1,SHFX.k),fl=k*(0.75+0.25*Math.sin(gA*60));
   if(typeof ARMOR_MAT!=='undefined'){ARMOR_MAT.emissive.setRGB(0.05*fl,0.17*fl,0.28*fl);ARMOR_MAT.emissiveIntensity=1}}catch(e){}}
+/* first person: you see the visor itself lift off, or come down and light up */
+function helmView(open){try{if(typeof state==='undefined'||state!=='play'||!FPV.on)return;let d=document.getElementById('hvw');if(!d){d=document.createElement('div');d.id='hvw';d.innerHTML='<i></i>';document.body.appendChild(d)}let c='#ff8a2c';try{c='#'+new THREE.Color(SPAL[P.suit][3]).getHexString()}catch(e){}d.style.setProperty('--hv',c);d.className='';void d.offsetWidth;d.className=open?'op':'cl';clearTimeout(helmView.t);helmView.t=setTimeout(()=>{d.className=''},1500)}catch(e){}}
 function toggleHelm(){const h=LEADER&&LEADER.helm;if(!h||!h.ok)return;const o=h.toggle();const b=$('helmb');if(b){b.textContent=o?'Close helmet':'Open helmet';b.classList.toggle('open',o)}}
 
 try{flameMat.defines={CINE_GLOW:''};flameMat2.defines={CINE_GLOW:''}}catch(e){}
@@ -5616,7 +5648,7 @@ TK.open=async function(view,fromPause,arg){TK.fromPause=!!fromPause;if(!TK.ready
   const btn=(id,t,pri)=>`<button class="tkbtn${pri?' pri':''}" id="${id}" type="button">${t}</button>`;
   const keys=(...ins)=>ins.forEach(i=>i&&i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const g=el.querySelector('.tkbtn.pri');g&&g.click()}}));
   if(view==='home'){const first=!TK.lsGet('seen');TK.lsSet('seen',1);const last=TK.lsGet('session'),lastN=last&&last.name&&!fromPause?last.name:null;
-    el.innerHTML=`<div class="tkc">${TK.logo()}<h2>Thinkable</h2>${first?'<p class="tksub">Log in to save your progress, or play as a guest.</p>':''}${lastN?btn('tkCont','Continue as '+tkEsc(lastN),1):''}${btn('tkLog',lastN?'Log in with another account':'Log in with Thinkable',!lastN)}${btn('tkNew','Make a Thinkable account')}${fromPause?btn('tkBack','Back to the game'):btn('tkGuest','Continue as guest')}<span class="tkerr" id="tkErr"></span><span class="tknote" id="ldVer">Lower Delta · version 1 Jan 2027 B</span>${first?`<span class="tknote">${fromPause?'':'Guests start fresh: progress isn\'t saved. '}${where}</span>`:''}</div>`;
+    el.innerHTML=`<div class="tkc">${TK.logo()}<h2>Thinkable</h2>${first?'<p class="tksub">Log in to save your progress, or play as a guest.</p>':''}${lastN?btn('tkCont','Continue as '+tkEsc(lastN),1):''}${btn('tkLog',lastN?'Log in with another account':'Log in with Thinkable',!lastN)}${btn('tkNew','Make a Thinkable account')}${fromPause?btn('tkBack','Back to the game'):btn('tkGuest','Continue as guest')}<span class="tkerr" id="tkErr"></span><span class="tknote" id="ldVer">Lower Delta · version 1 Jan 2027 C</span>${first?`<span class="tknote">${fromPause?'':'Guests start fresh: progress isn\'t saved. '}${where}</span>`:''}</div>`;
     const ct=el.querySelector('#tkCont');if(ct)ct.onclick=async()=>{ct.disabled=true;ct.textContent='Connecting…';const rs=await TK.resume(last);if(rs)TK.finish(rs.name,false,false,rs.cred);else TK.open('login',false,lastN)};
     el.querySelector('#tkLog').onclick=()=>TK.open('login',fromPause);el.querySelector('#tkNew').onclick=()=>TK.open('make',fromPause);const g=el.querySelector('#tkGuest');if(g)g.onclick=()=>{TK.user=null;TK.save=null;TK.close()};const bk=el.querySelector('#tkBack');if(bk)bk.onclick=()=>TK.close()}
   else if(view==='login'){const kn=TK.known();
@@ -6741,16 +6773,77 @@ function owKeyTick(dt){owKeys();const el=KB.el,show=state==='play'&&!hud.hidden;
 
 /* ---- rocket boosters on the suit's back: 20 s of flight, recharge on the ground ---- */
 const JET={land:false,fuel:20,max:20,on:false,burn:0,g:null,fl:[],sndT:0,btn:null,meter:null,warn:false};
+/* ===== booster exhaust: each nozzle has one card that turns to face you; its shader marches through a cone of burning gas. Blue-white at the nozzle, shock diamonds at full thrust, then churning orange that tears apart and bends behind you ===== */
+const JF={vx:0,vy:0,vz:0,k:0,sm:0,em:0,du:0,t:0,v:new THREE.Vector3(),q:new THREE.Quaternion(),gd:null};
+function jfMat(seed){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false,
+  uniforms:{uCam:{value:new THREE.Vector3(0,0,2)},uB:{value:new THREE.Vector3()},uL:{value:1},uK:{value:0},uT:{value:0},uS:{value:seed},uG:{value:9}},
+  vertexShader:`uniform vec3 uCam,uB;uniform float uL;varying vec3 vP;
+   void main(){float s=-position.y;vec3 ax=vec3(0.,-uL*s,0.)+uB*max(s,0.)*max(s,0.);vec3 T=normalize(vec3(0.,-uL,0.)+uB*2.*clamp(s,0.,1.));
+    vec3 W=cross(T,normalize(uCam-ax));W=normalize(W+vec3(1e-5,0.,0.));vP=ax+W*position.x*mix(.1,.34,clamp(s,0.,1.));gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.);}`,
+  fragmentShader:`uniform vec3 uCam,uB;uniform float uL,uK,uT,uS,uG;varying vec3 vP;
+   const mat3 M=mat3(.0,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+   float gy(vec3 p){return dot(sin(p),cos(p.yzx));}
+   float fb(vec3 p){float a=gy(p)*.5;p=M*p*2.1+1.7;a+=gy(p)*.27;p=M*p*2.2+3.1;a+=gy(p)*.15;
+    #ifdef JFINE
+    p=M*p*2.1;a+=gy(p)*.08;
+    #endif
+    return a;}
+   void main(){vec3 rd=normalize(vP-uCam);float s0=clamp(-vP.y/uL,0.,1.),H=mix(.07,.26,s0),dt=2.*H/float(JSTEP);
+    float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec3 p=vP+rd*(-H+dt*j);vec3 col=vec3(0.);float tr=1.;
+    for(int i=0;i<JSTEP;i++){float s=-p.y/uL;
+     if(s>-.03&&s<1.15){float u=max(s,0.);vec3 q=p-uB*u*u;float r=length(q.xz);
+      float n=fb(vec3(q.x*19.,q.y*8.+uT*15.,q.z*19.)+uS)*smoothstep(0.,.35,u);
+      float R=mix(.037,.13,pow(u,.8))*(1.+.95*n)*(1.-.55*smoothstep(.55,1.1,u));
+      float d=1.-r/max(R,.004);
+      float body=smoothstep(0.,.55,d)*smoothstep(1.02,.42,u+n*.5)*smoothstep(-.03,.0,s);
+      if(body>.002){
+       float heat=clamp(d*.75+.55-u*1.05+n*.35,0.,1.);
+       vec3 c=mix(vec3(.62,.07,.01),vec3(1.,.33,.04),smoothstep(.05,.38,heat));c=mix(c,vec3(1.,.72,.26),smoothstep(.34,.68,heat));c=mix(c,vec3(1.,.95,.8),smoothstep(.66,.98,heat));
+       float bl=smoothstep(.3,.03,u+n*.12);c=mix(c,vec3(.1,.3,1.),bl*(1.-smoothstep(.45,.95,d))*.95);
+       float den=body*mix(13.,13.,u)*(.75+.5*uK)*mix(1.,.55,bl);float a=1.-exp(-den*dt);col+=tr*a*c*(.95+.75*heat);tr*=1.-a*mix(.92,.6,u);}
+      /* the hot jet down the middle, pinched into diamonds */
+      float ph=u*uL/(.075+.03*uK),f=fract(ph),dm=pow(1.-abs(f*2.-1.),1.5),cr=.018*(1.-u*1.35)*mix(.6,1.35,dm);
+      if(u<.72&&r<cr*2.2){float g=exp(-r*r/(cr*cr*.55+1e-6))*(1.-smoothstep(.25,.7,u));col+=vec3(.82,.9,1.)*g*dt*(7.+62.*uK*dm);}
+     }
+     p+=rd*dt;if(tr<.03)break;}
+    float al=clamp(1.-tr,0.,1.);float e=smoothstep(1.,.8,abs(vP.y)/(uL*1.14));col*=e;al*=e;if(al<.004&&col.r+col.b<.006)discard;col=1.-exp(-col*1.25);gl_FragColor=vec4(col,al*.9);}`,
+  defines:Object.assign({JSTEP:coarse?12:18},coarse?{}:{JFINE:''})})}
+const JFG=(()=>{const g=new THREE.PlaneGeometry(2,1.18,2,14);g.translate(0,-0.55,0);return g})();
+function jfPlume(b,i){const m=new THREE.Mesh(JFG,jfMat(i*7.3+1));m.position.y=-0.172;m.frustumCulled=false;m.renderOrder=7;m.visible=false;m.castShadow=false;
+  const inv=new THREE.Matrix4();m.onBeforeRender=(r,s,cam)=>{inv.copy(m.matrixWorld).invert();m.material.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv)};
+  const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW,color:0xff9a48,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));gs.position.y=-0.2;gs.visible=false;gs.renderOrder=8;b.add(m,gs);return{m,gs}}
+/* smoke and dust take the daylight: pale at noon, dark at night */
+const JFC=new THREE.Color();function jfDim(h){return JFC.setHex(h).multiplyScalar(0.3+0.7*clamp(FX.light==null?1:FX.light,0,1)).getHex()}
+function jfTick(dt,act){const want=act?JET.burn:0;JF.k+=(want-JF.k)*(1-Math.exp(-dt*(want>JF.k?16:11)));if(want===0&&JF.k<0.02)JF.k=0;const k=JF.k;JF.t+=dt*(0.8+0.5*k);
+  if(JF.lx!=null&&dt>0){const c=1-Math.exp(-dt*9),L=v=>clamp(v,-22,22);JF.vx+=(L((P.x-JF.lx)/dt)-JF.vx)*c;JF.vy+=(L((P.y-JF.ly)/dt)-JF.vy)*c;JF.vz+=(L((P.z-JF.lz)/dt)-JF.vz)*c}JF.lx=P.x;JF.ly=P.y;JF.lz=P.z;
+  const wl=k>0?waterAt(P.x,P.z):null,gy=k>0?Math.max(groundY(P.x,P.z),wl==null?-1e9:wl):0,see=player.visible;
+  if(JET.glow){if(!JET.g0)JET.g0=new THREE.Color();const s=P&&SPAL[P.suit]?SPAL[P.suit][3]:0xff9a3a;JET.glow.color.setHex(s).lerp(JET.g0.setHex(0xfff0d8),Math.min(1,k*0.9))}
+  let n=0;for(const f of JET.fl){const on=k>0,U=f.pl.m.material.uniforms,i=n++;f.pl.m.visible=f.pl.gs.visible=on;if(!on)continue;
+    const fl=1+0.07*Math.sin(JF.t*41+i*2)+0.05*Math.sin(JF.t*67+i*5);let L=(0.3+0.95*k)*fl;f.b.getWorldQuaternion(JF.q).invert();
+    /* gas is left behind as you move: push the tail back along your path, and let the wind lean on it */
+    JF.v.set(-JF.vx*0.05+(WND.vx||0)*0.006,Math.max(0,-JF.vy)*0.02,-JF.vz*0.05+(WND.vz||0)*0.006);const m=JF.v.length(),mx=0.62*L;if(m>mx)JF.v.multiplyScalar(mx/m);JF.v.applyQuaternion(JF.q);
+    U.uL.value=L;U.uK.value=k;U.uT.value=JF.t;U.uB.value.copy(JF.v);f.pl.gs.material.opacity=(0.12+0.3*k*fl)*(0.35+0.65*(1-clamp(FX.light||0,0,1)));f.pl.gs.scale.setScalar((0.28+0.3*k)*fl);
+    /* where the plume ends, in the world */
+    const tip=JF.tip||(JF.tip=new THREE.Vector3());tip.set(JF.v.x*0.8,-0.17-L*0.86,JF.v.z*0.8);f.b.localToWorld(tip);
+    if(see){JF.em+=dt*(4+12*k);if(JF.em>=1){JF.em-=1;vfxSpark(tip.x,tip.y,tip.z,JF.vx*0.25+(Math.random()-.5)*1.6,-3-Math.random()*4,JF.vz*0.25+(Math.random()-.5)*1.6,0.25+Math.random()*0.3,0.022+Math.random()*0.02,1,gy)}
+      JF.sm+=dt*(5+6*k);if(JF.sm>=1){JF.sm-=1;vfxSmoke(tip.x+(Math.random()-.5)*.1,Math.max(gy+0.15,tip.y-0.1),tip.z+(Math.random()-.5)*.1,jfDim(0x8d8780),0.16,1.0+0.7*k,0.9+Math.random()*0.4,-0.9,0.2)}}}
+  /* warm light under you, and the blast on the ground */
+  let d=JF.gd;if(!d&&k>0){d=JF.gd=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:GLOW,color:0xff8a38,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));d.rotation.x=-Math.PI/2;d.renderOrder=4;scene.add(d)}
+  if(d)d.visible=false;if(k<=0)return;const fk=0.85+0.15*Math.sin(JF.t*37)*Math.sin(JF.t*23),h=P.y-gy,night=1-clamp(FX.light||0,0,1);
+  if(see&&VFX.lt<=0.02)vfxLight(P.x-Math.sin(P.face||0)*-0.3,P.y+0.35,P.z-Math.cos(P.face||0)*-0.3,0xff8a3c,(0.35+0.8*k)*(0.5+0.5*night)*fk,5+3*k,0.05);
+  if(h<5){const q=1-Math.max(0,h)/5;d.visible=true;d.position.set(P.x,gy+0.06,P.z);d.scale.setScalar(0.9+h*0.45);d.material.opacity=q*q*(0.18+0.35*k)*(0.5+0.5*night)*fk;
+    JF.du+=dt*(10+22*k)*q;while(JF.du>=1){JF.du-=1;const a=Math.random()*TAU,r=0.35+Math.random()*0.5,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r,sp=(2.5+4*k)*q;
+      if(wl!=null&&wl>=gy-0.01){if(Math.random()<0.3)try{ripple(x,wl,z,1.2+k,1.1)}catch(e){}vfxSmoke(x,gy+0.1,z,jfDim(0xe6eef0),0.2,1.3,0.7,0.5,0.3)}else vfxSmoke(x,gy+0.14,z,jfDim(0xcdae80),0.3,1.9+1.1*k,0.9+Math.random()*0.5,0.35,0.42*q+0.1);
+      const S=VFX.sm[(VFX.smI-1)%VFX.sm.length];S.vx=Math.cos(a)*sp;S.vz=Math.sin(a)*sp}}}
 function jetBuild(){const SP=(LEADER&&LEADER.rig&&LEADER.rig.spine)||player;if(JET.g&&JET.g.parent===SP)return;JET.fl.length=0;try{if(JET.g&&JET.g.parent)JET.g.parent.remove(JET.g)}catch(e){}
   const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:0x4b5568,metalness:0.7,roughness:0.4}),dark=new THREE.MeshStandardMaterial({color:0x222428,metalness:0.6,roughness:0.5}),
-    glowM=new THREE.MeshBasicMaterial({color:0xff9a3a}),flameM=new THREE.MeshBasicMaterial({color:0xffb050,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false}),
-    coreM=new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false});
-  const lt=(p,n)=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),n||28),body=lt([[0.0001,0.2],[0.022,0.192],[0.042,0.165],[0.053,0.12],[0.056,0.05],[0.052,-0.05],[0.046,-0.1]]),ringG=lt([[0.0565,0.075],[0.0585,0.071],[0.0585,0.059],[0.0565,0.055]]),noz=lt([[0.034,-0.095],[0.047,-0.1],[0.05,-0.14],[0.056,-0.185],[0.05,-0.185],[0.042,-0.13]]),fl=new THREE.ConeGeometry(0.06,1,14,1,true),core=new THREE.ConeGeometry(0.03,1,10,1,true);fl.translate(0,-0.5,0);core.translate(0,-0.5,0);
+    glowM=new THREE.MeshBasicMaterial({color:0xff9a3a});
+  const lt=(p,n)=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),n||28),body=lt([[0.0001,0.2],[0.022,0.192],[0.042,0.165],[0.053,0.12],[0.056,0.05],[0.052,-0.05],[0.046,-0.1]]),ringG=lt([[0.0565,0.075],[0.0585,0.071],[0.0585,0.059],[0.0565,0.055]]),noz=lt([[0.034,-0.095],[0.047,-0.1],[0.05,-0.14],[0.056,-0.185],[0.05,-0.185],[0.042,-0.13]]);
   const fs=new THREE.Shape();fs.moveTo(0,0.06);fs.lineTo(0.075,-0.06);fs.lineTo(0.075,-0.12);fs.lineTo(0,-0.07);const fin=new THREE.ExtrudeGeometry(fs,{depth:0.008,bevelEnabled:true,bevelSize:0.003,bevelThickness:0.003,bevelSegments:2});metal.color.setHex(0x5a6474);metal.roughness=0.28;JET.glow=glowM;
   const pl=new HB();pl.add(SB,0,0.33,0.262,0,0,0,0.2,0.13,0.05,0x2a2f38);g.add(pl.mesh(ARMOR_MAT));
   for(const sx of[-1,1]){const b=new THREE.Group();b.position.set(sx*0.145,0.3,0.335);b.rotation.z=sx*0.16;g.add(b);b.add(new THREE.Mesh(body,metal),new THREE.Mesh(ringG,glowM),new THREE.Mesh(noz,dark));const r=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.036,0.01,18),glowM);r.position.y=-0.135;b.add(r);const f2=new THREE.Mesh(fin,metal);f2.position.set(sx*0.045,0,-0.004);if(sx<0)f2.rotation.y=Math.PI;b.add(f2);
-    const fm=new THREE.Mesh(fl,flameM.clone()),cm=new THREE.Mesh(core,coreM.clone());fm.position.y=cm.position.y=-0.17;fm.visible=cm.visible=false;b.add(fm,cm);JET.fl.push({fm,cm,b})}
-  g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.blending)o.castShadow=true});SP.add(g);JET.g=g;JET.fitS=null;try{jetFit()}catch(e){}}
+    JET.fl.push({pl:jfPlume(b,JET.fl.length),b})}
+  SP.add(g);JET.g=g;JET.fitS=null;try{jetFit()}catch(e){}}
 /* find the back surface of whatever suit is showing (in the spine's own frame) and seat the plate 8 mm into it */
 function jetFit(){const g=JET.g,SP=g&&g.parent;if(!g||!SP||!SP.updateMatrixWorld)return;JET.fitS=P&&P.suit;
   const skip=new Set([g]),R=LEADER&&LEADER.rig;if(R){if(R.head)skip.add(R.head);if(R.att)skip.add(R.att);(R.arms||[]).forEach(a=>{if(a&&a.sh)skip.add(a.sh)})}if(SW&&SW.parts&&SW.parts.can)skip.add(SW.parts.can);
@@ -6775,11 +6868,8 @@ function jetTick(dt){try{jetBuild();if(JET.g&&P&&JET.fitS!==P.suit)jetFit()}catc
   if(act){JET.fuel=Math.max(0,JET.fuel-dt);if(JET.fuel<=5&&!JET.warn){JET.warn=true;toast('Boosters: 5 seconds left!')}if(JET.fuel<=0&&JET.on){JET.on=false;JET.land=true;toast('Boosters empty: reserve burn to set you down. They recharge on the ground.')}}
   else{JET.burn=0;if(P&&P.mode!=='air')JET.land=false;if(P&&(P.mode==='ground'||P.mode==='drive')){JET.fuel=Math.min(JET.max,JET.fuel+dt*(JET.max/12));if(JET.fuel>5)JET.warn=false}}
   /* flames and smoke */
-  const k=act?JET.burn:0;for(const f of JET.fl){const vis=k>0.01;f.fm.visible=f.cm.visible=vis;if(!vis)continue;const fk=0.85+Math.random()*0.3,L=(0.35+0.75*k)*fk;
-    f.fm.scale.set(1+0.25*k,L,1+0.25*k);f.cm.scale.set(1,L*0.6,1);f.fm.material.opacity=0.55+0.35*k;
-    if(Math.random()<dt*30){const v=new THREE.Vector3(0,-0.31-L*0.6,0);f.b.localToWorld(v);try{emit(v.x,v.y,v.z,(Math.random()-0.5)*0.6,-3-Math.random()*2,(Math.random()-0.5)*0.6,[1,0.62,0.25],0.06+Math.random()*0.04,0.25,0,-1e9,0)}catch(e){}
-      if(Math.random()<0.35)try{puff(v.x,v.y-0.2,v.z,0xb8b0a6,0.6+k*0.5,0.7)}catch(e){}}}
-  if(act){/* kick up sand or spray water close to the ground */const gy=groundY(P.x,P.z),h=P.y-gy;if(h<4&&Math.random()<dt*14){const wl=waterAt(P.x,P.z);if(wl!=null&&P.y-wl<4){try{ripple(P.x,wl,P.z,1.4+k,1.2)}catch(e){}}else try{puff(P.x+(Math.random()-0.5)*1.5,gy+0.2,P.z+(Math.random()-0.5)*1.5,0xd8be90,1.2+k,0.8)}catch(e){}}
+  try{jfTick(dt,act)}catch(e){if(!JF.bad){JF.bad=1;console.warn('jet fire',e)}}const k=act?JET.burn:0;
+  if(act){
     JET.sndT-=dt;if(JET.sndT<=0&&AC){JET.sndT=0.11;try{noiseHit(AC.currentTime,0.16,380+420*k,0.05+0.06*k,'lowpass')}catch(e){}}}
   jetHud()}
 function jetHud(){if(!JET.btn){const b=document.createElement('button');b.id='jetBtn';b.type='button';b.className='glass';b.textContent='Boost';document.body.appendChild(b);
