@@ -1489,7 +1489,7 @@ function htRoom(K,R){const s=R.s,E=u=>6+s*u,[TA,TB,TC]=R.th,W=K.w/2-0.31,top=R.l
     K.bar([E(2.86),1.25,4.35],[E(2.86),1.25,5.0],0.025,FW.st);K.bx(E(2.85),0.75,4.67,0.04,0.51,0.5,TC);K.bx(E(1.5),0.1,4.9,0.5,0.025,0.75,TA.map(v=>v*1.15));K.bx(E(1.5),K.hc-0.06,5,0.5,0.05,0.5,[1,1,0.98],1);K.lamp(E(1.5),K.hc-0.25,5,1.0)}
   /* ---- kitchenette in the corner by the outer wall ---- */
   {const kz=W-0.34,CB=top?[0.94,0.93,0.9]:TA.map(v=>v*0.8+0.12);K.at(E(4.35),kz,0,()=>{K.bx(0,0.1,0,1.62,0.78,0.58,CB);for(let i=0;i<3;i++){K.bx(-0.54+i*0.54,0.17,-0.3,0.5,0.66,0.02,CB.map(v=>v*1.08));K.bx(-0.54+i*0.54,0.72,-0.32,0.2,0.02,0.02,FW.br)}K.bx(0,0.88,-0.01,1.68,0.05,0.64,[0.3,0.31,0.33]);K.bx(-0.45,0.9,0,0.5,0.035,0.4,FW.st);K.bx(-0.45,0.925,0,0.42,0.012,0.32,[0.4,0.42,0.44]);K.bar([-0.45,0.92,0.22],[-0.45,1.2,0.22],0.025,FW.st);K.bar([-0.45,1.2,0.22],[-0.45,1.16,0.02],0.025,FW.st);K.bx(0.35,0.93,0,0.52,0.012,0.44,FW.bk);for(const a of[-1,1])for(const b of[-1,1])K.lathe(0.35+a*0.13,0.942,b*0.11,[[0.06,0],[0.08,0],[0.08,0.004],[0.06,0.004]],[0.6,0.22,0.16],{n:14});K.lathe(0.48,0.95,0.11,[[0,0],[0.09,0],[0.1,0.1],[0.085,0.1],[0.08,0.02]],[0.72,0.2,0.16],{n:14});K.bar([0.57,1.02,0.11],[0.76,1.04,0.11],0.025,FW.bk);
-      K.bx(0,1.5,0.14,1.62,0.62,0.32,CB);for(let i=0;i<3;i++)K.bx(-0.54+i*0.54,1.54,-0.03,0.5,0.54,0.02,CB.map(v=>v*1.08));for(let r=0;r<3;r++)for(let i=0;i<9;i++)K.bx(-0.72+i*0.18,0.94+r*0.18,0.3,0.172,0.172,0.012,TB.map(v=>v*(0.95+0.08*K.r())),0,true);for(let i=0;i<4;i++)fxCan(K,-0.05+i*0.0,0.93+i*0.001,0.2-i*0.0,TC,0.05,0.13);fxJar(K,0.02,0.93,-0.1,[0.8,0.5,0.24]);K.solid(0,0,1.62,0.62,0.93)});
+      K.bx(0,1.5,0.14,1.62,0.62,0.32,CB);for(let i=0;i<3;i++)K.bx(-0.54+i*0.54,1.54,-0.03,0.5,0.54,0.02,CB.map(v=>v*1.08));for(let r=0;r<3;r++)for(let i=0;i<9;i++)K.bx(-0.72+i*0.18,0.94+r*0.18,0.3,0.172,0.172,0.012,TB.map(v=>v*(0.95+0.08*K.r())),0,true);for(let i=0;i<4;i++)fxCan(K,-0.05+i*0.0,0.93+i*0.001,0.2-i*0.0,TC,0.05,0.13);fxJar(K,0.02,0.93,-0.1,[0.8,0.5,0.24]);K.solid(0,0,1.62,0.62,0.93);K.solid(0,0.14,1.62,0.32,2.14,false,1.48)});
     /* fridge */K.at(E(5.36),kz-0.02,0,()=>{K.bx(0,0.09,0,0.58,1.75,0.6,[0.9,0.91,0.92]);K.bx(0,0.62,-0.305,0.56,1.19,0.02,[0.96,0.97,0.97]);K.bx(0,0.13,-0.305,0.56,0.46,0.02,[0.96,0.97,0.97]);for(const y of[0.38,0.75])K.bx(0.22,y,-0.335,0.03,0.2,0.03,FW.st);K.bx(-0.1,1.4,-0.318,0.1,0.13,0.006,[0.95,0.8,0.3],0,true);K.bx(0.05,1.3,-0.318,0.08,0.1,0.006,[0.4,0.7,0.85],0,true);K.solid(0,0,0.58,0.62,1.8,false)});
     /* small dining table for two */fxTable(K,E(4.4),4.35,0.42,FW.lt);fxChair(K,E(3.75),4.3,s<0?0:Math.PI,FW.wd,TA);fxChair(K,E(5.05),4.4,s<0?Math.PI:0,FW.wd,TA);K.lathe(E(4.4),0.76,4.35,[[0,0],[0.05,0],[0.06,0.09],[0.035,0.17],[0.045,0.19]],TA,{n:10});for(let i=0;i<5;i++){const a=i*1.26;K.bar([E(4.4),0.93,4.35],[E(4.4)+Math.cos(a)*0.09,1.1,4.35+Math.sin(a)*0.09],0.01,[0.3,0.5,0.24]);K.ball(E(4.4)+Math.cos(a)*0.09,1.11,4.35+Math.sin(a)*0.09,0.03,i%2?[0.96,0.8,0.35]:[0.9,0.4,0.42],{n:6})}}
   /* pictures, ceiling lights, door standing open with its number */
@@ -1524,6 +1524,7 @@ SHOPFIT.HOTEL.f=function(K){const W=K.w/2-0.31,{SH,E0,E1,ZS,ZC}=HT,RL=[0.36,0.21
     for(const[a,b,c,d]of slab)K.S.coll&&K.mode&&K.S.coll(a-0.31,b+(b===D1?0.31:0),c-(c===-W?0.31:0),d+(d===W?0.31:0),n*SH+0.09,true,n*SH-0.3);
     htPlanks(K,D0,D1,ZS,ZC,[0.5,0.35,0.22]);htPlanks(K,D0,E0,-W,ZS,[0.5,0.35,0.22]);htPlanks(K,E1,D1,-W,ZS,[0.5,0.35,0.22]);htPlanks(K,D0,D1,ZC,W,top?[0.46,0.31,0.2]:[0.66,0.5,0.34]);
     /* edges of the slab around the stairwell */K.bx((E0+E1)/2,-0.3,ZS+0.02,E1-E0,0.39,0.05,ivory);K.bx(E1+0.02,-0.3,(-W+ZS)/2,0.05,0.39,ZS+W,ivory);K.bx(E0-0.02,-0.3,(-W+ZS)/2,0.05,0.39,ZS+W,ivory);
+    K.bx((E0+E1)/2,-0.34,-W+0.02,E1-E0+0.1,0.5,0.05,[0.86,0.82,0.74]);
     if(!top)htFlight(K);htRail(K,E0+(top?0:0.12),ZS+0.07,E1,ZS+0.07);if(top)htRail(K,E0-0.07,-W+0.08,E0-0.07,ZS+0.07);
     /* corridor: runner, wall lights, plants, room numbers */
     K.bx((D0+D1)/2,0.095,(ZS+ZC)/2+0.05,D1-D0-0.3,0.012,0.95,[0.46,0.12,0.16],0,true);for(const q of[-1,1])K.bx((D0+D1)/2,0.099,(ZS+ZC)/2+0.05+q*0.43,D1-D0-0.3,0.012,0.04,FW.br,0,true);
@@ -2849,7 +2850,7 @@ function losHit(a,b){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,L=Math.hypot(dx,dz);
       for(const[p,d,m0,m1]of[[a.x,dx,s.x0,s.x1],[a.z,dz,s.z0,s.z1]]){if(Math.abs(d)<1e-9){if(p<m0||p>m1){ok=false;break}}else{let u0=(m0-p)/d,u1=(m1-p)/d;if(u0>u1){const tmp=u0;u0=u1;u1=tmp}lo=Math.max(lo,u0);hi=Math.min(hi,u1);if(lo>hi){ok=false;break}}}
       if(!ok)continue;t0=lo;t1=hi}
     if(t1<0||t0>tb||t0>0.995)continue;const u0=Math.max(0,t0),u1=Math.min(1,t1),ya=a.y+dy*u0,yb=a.y+dy*u1,bot=s.bot!=null?s.bot:-1e9;
-    if(Math.min(ya,yb)<s.top-0.05&&Math.max(ya,yb)>bot){let tt=u0;if(ya>=s.top&&dy<0)tt=u0+(s.top-ya)/(dy||-1e-6);if(tt<tb){tb=tt;hitS=s}}}
+    if(Math.min(ya,yb)<s.top-0.05&&Math.max(ya,yb)>bot){let tt=u0;if(ya>=s.top&&dy<0)tt=u0+(s.top-ya)/(dy||-1e-6);else if(ya<bot&&dy>0)tt=u0+(bot-ya)/dy;if(tt<tb){tb=tt;hitS=s}}}
   for(let k=1;k<10;k++){const t=k/10;if(t>=tb)break;const x=a.x+dx*t,z=a.z+dz*t;if(a.y+dy*t<H(x,z)-0.25){tb=t-0.05;hitS='dune';break}}
   LOSHS=hitS;return hitS?new THREE.Vector3(a.x+dx*tb,a.y+dy*tb,a.z+dz*tb):null}
 const los=(a,b)=>!losHit(a,b);
@@ -5572,7 +5573,7 @@ TK.open=async function(view,fromPause,arg){TK.fromPause=!!fromPause;if(!TK.ready
   const btn=(id,t,pri)=>`<button class="tkbtn${pri?' pri':''}" id="${id}" type="button">${t}</button>`;
   const keys=(...ins)=>ins.forEach(i=>i&&i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const g=el.querySelector('.tkbtn.pri');g&&g.click()}}));
   if(view==='home'){const first=!TK.lsGet('seen');TK.lsSet('seen',1);const last=TK.lsGet('session'),lastN=last&&last.name&&!fromPause?last.name:null;
-    el.innerHTML=`<div class="tkc">${TK.logo()}<h2>Thinkable</h2>${first?'<p class="tksub">Log in to save your progress, or play as a guest.</p>':''}${lastN?btn('tkCont','Continue as '+tkEsc(lastN),1):''}${btn('tkLog',lastN?'Log in with another account':'Log in with Thinkable',!lastN)}${btn('tkNew','Make a Thinkable account')}${fromPause?btn('tkBack','Back to the game'):btn('tkGuest','Continue as guest')}<span class="tkerr" id="tkErr"></span><span class="tknote" id="ldVer">Lower Delta · version 31 Dec 2026 C</span>${first?`<span class="tknote">${fromPause?'':'Guests start fresh: progress isn\'t saved. '}${where}</span>`:''}</div>`;
+    el.innerHTML=`<div class="tkc">${TK.logo()}<h2>Thinkable</h2>${first?'<p class="tksub">Log in to save your progress, or play as a guest.</p>':''}${lastN?btn('tkCont','Continue as '+tkEsc(lastN),1):''}${btn('tkLog',lastN?'Log in with another account':'Log in with Thinkable',!lastN)}${btn('tkNew','Make a Thinkable account')}${fromPause?btn('tkBack','Back to the game'):btn('tkGuest','Continue as guest')}<span class="tkerr" id="tkErr"></span><span class="tknote" id="ldVer">Lower Delta · version 1 Jan 2027</span>${first?`<span class="tknote">${fromPause?'':'Guests start fresh: progress isn\'t saved. '}${where}</span>`:''}</div>`;
     const ct=el.querySelector('#tkCont');if(ct)ct.onclick=async()=>{ct.disabled=true;ct.textContent='Connecting…';const rs=await TK.resume(last);if(rs)TK.finish(rs.name,false,false,rs.cred);else TK.open('login',false,lastN)};
     el.querySelector('#tkLog').onclick=()=>TK.open('login',fromPause);el.querySelector('#tkNew').onclick=()=>TK.open('make',fromPause);const g=el.querySelector('#tkGuest');if(g)g.onclick=()=>{TK.user=null;TK.save=null;TK.close()};const bk=el.querySelector('#tkBack');if(bk)bk.onclick=()=>TK.close()}
   else if(view==='login'){const kn=TK.known();
@@ -6521,7 +6522,7 @@ function fpBtn(){let b=FPV.btn;if(!b){b=document.createElement('button');b.type=
     b.style.cssText='position:fixed;z-index:6;left:calc(max(16px,env(safe-area-inset-left,0px)) + 4px);top:42%;min-width:64px;height:44px;padding:0 10px;border-radius:12px;font:600 12px system-ui;letter-spacing:.04em;color:#fff;background:rgba(20,14,10,.45);border:1px solid rgba(255,255,255,.35);touch-action:manipulation;cursor:pointer';
     const go=e=>{e.preventDefault();e.stopPropagation();fpSet(!FPV.on)};b.addEventListener('pointerdown',go);b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});document.body.appendChild(b);FPV.btn=b}
   const show=state==='play'&&!(typeof hud!=='undefined'&&hud&&hud.hidden);if(b.hidden===show)b.hidden=!show;const t=FPV.on?'View: 1st':'View: 3rd';if(b.textContent!==t)b.textContent=t}
-function fpCamera(dt){try{fpBtn()}catch(e){}const live=fpLive(),nearW=live?0.06:0.3;if(camera.near!==nearW){camera.near=nearW;camera.updateProjectionMatrix()}
+function fpCamera(dt){try{fpBtn()}catch(e){}const live=fpLive(),nearW=live?0.06:INC.on?0.07:0.3;if(camera.near!==nearW){camera.near=nearW;camera.updateProjectionMatrix()}
   if(FPV.vm)FPV.vm.visible=false;if(!live)return;
   let ex,ey,ez;const drv=P.mode==='drive'&&P.veh;
   if(drv){const s=seatWorld(P.veh,0);ex=s.x;ey=s.y+(P.veh.sp.fly?1.05:0.95);ez=s.z}
@@ -7527,7 +7528,23 @@ function raidTick(dt){if(P.phase==='siege'||P.phase==='gate'){if(RAID.on&&P.phas
   if(!insideCity(P.x,P.z,150)||state!=='play')return;RAID.t-=dt;if(RAID.t<=0)startRaid()}
 /* camera never sees through walls: pull it in front of anything between it and you */
 var SHO=SHO||{k:0,near:false};
-function camCollide(tx,ty,tz){try{SHO.near=state==='play'&&!fpLive()&&Math.hypot(camera.position.x-P.x,camera.position.z-P.z)<0.75&&Math.abs(camera.position.y-(P.y+1.3))<1.2}catch(e){}if(state!=='play'&&state!=='paused')return;const h=new THREE.Vector3(tx,ty,tz),w=losHit(h,camera.position);if(w){const d=h.distanceTo(w),dir=camera.position.clone().sub(h).normalize();camera.position.copy(h).addScaledVector(dir,Math.max(0.35,d-0.3))}}
+/* third person indoors: close over the shoulder, never through a wall, ceiling or tall furniture, and no jumping about */
+const INC={d:1.2,o:0.3,on:false};
+function camRay(a,d,L,sh,m,py){let t=L;for(const s of sh){if(!(s.top>py+1.5))continue;const c=s.t==='c',b0=(c?s.x-s.r:s.x0)-m,b1=(c?s.x+s.r:s.x1)+m,c0=(c?s.z-s.r:s.z0)-m,c1=(c?s.z+s.r:s.z1)+m,y0=(s.bot!=null?s.bot:-1e6)-m,y1=s.top+m;
+    if(a.x>b0&&a.x<b1&&a.y>y0&&a.y<y1&&a.z>c0&&a.z<c1){/* already touching it: only matters if moving deeper in */const mx=c?s.x:clamp(a.x,s.x0,s.x1),mz=c?s.z:clamp(a.z,s.z0,s.z1),nx=a.x-mx,nz=a.z-mz;if(nx*d.x+nz*d.z<-1e-4)return 0;continue}
+    let lo=0,hi=t,ok=true;for(const[p,v,q0,q1]of[[a.x,d.x,b0,b1],[a.y,d.y,y0,y1],[a.z,d.z,c0,c1]]){if(Math.abs(v)<1e-7){if(p<q0||p>q1){ok=false;break}continue}let u=(q0-p)/v,w=(q1-p)/v;if(u>w){const k=u;u=w;w=k}lo=Math.max(lo,u);hi=Math.min(hi,w);if(lo>hi){ok=false;break}}
+    if(ok&&lo<t)t=lo}return t}
+function camIndoor(){const on=(state==='play'||state==='paused')&&!fpLive()&&P.mode!=='drive'&&P.mode!=='turret'&&inShop();if(!on){INC.on=false;return false}
+  const now=performance.now(),dt=Math.min(0.05,(now-(INC.t||now))/1000),first=!INC.on;INC.t=now;INC.on=true;const sh=shapesNear(P.x,P.z),M=0.2,sy=Math.sin(camYaw),cyw=Math.cos(camYaw),a=new THREE.Vector3(P.x,P.y+(GP.crouch?1.25:1.6),P.z);
+  /* slide the view to the shoulder as far as there is room */
+  const wo=lerp(0.42,0.5,AIM.k),o=camRay(a,{x:cyw,y:0,z:-sy},wo,sh,M,P.y);INC.o=first||o<INC.o?o:Math.min(o,INC.o+dt*1.2);a.x+=cyw*INC.o;a.z-=sy*INC.o;
+  /* then back from there; keep above beds and counters and below door frames */
+  const L=lerp(2.5,1.35,AIM.k),p=clamp(camPitch,-0.5,0.55),y1=clamp(a.y+Math.sin(p)*L,P.y+(GP.crouch?1.0:1.2),P.y+2.08),v=new THREE.Vector3(sy*Math.cos(p)*L,y1-a.y,cyw*Math.cos(p)*L),l=v.length();v.multiplyScalar(1/l);
+  const d=camRay(a,v,l,sh,M,P.y);INC.d=first||d<INC.d?d:Math.min(d,INC.d+dt*2.6);camera.position.copy(a).addScaledVector(v,INC.d);
+  const c=Math.cos(camPitch);camera.lookAt(camera.position.x-sy*c,camera.position.y-Math.sin(camPitch),camera.position.z-cyw*c);
+  /* too tight to see past yourself: look from your own eyes until there is room again */
+  SHO.near=Math.hypot(camera.position.x-P.x,camera.position.z-P.z)<(SHO.near?1.05:0.9);return true}
+function camCollide(tx,ty,tz){if(camIndoor())return;try{SHO.near=state==='play'&&!fpLive()&&Math.hypot(camera.position.x-P.x,camera.position.z-P.z)<0.75&&Math.abs(camera.position.y-(P.y+1.3))<1.2}catch(e){}if(state!=='play'&&state!=='paused')return;const h=new THREE.Vector3(tx,ty,tz),w=losHit(h,camera.position);if(w){const d=h.distanceTo(w),dir=camera.position.clone().sub(h).normalize();camera.position.copy(h).addScaledVector(dir,Math.max(0.35,d-0.3))}}
 
 /* ===================== LIVING WORLD II: bustle, a marching garrison, colossi, outfitters, contacts ===================== */
 /* ---- market vendors: one behind every bazaar stall and shop counter, hawking to passers-by ---- */
